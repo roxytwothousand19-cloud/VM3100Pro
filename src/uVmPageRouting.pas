@@ -104,7 +104,7 @@ begin
   FMatrix.Parent := Self;
   FMatrix.LabelWidth := 50;
   FMatrix.HeadHeight := 40;
-  FMatrix.CellWidth := 56;
+  FMatrix.CellWidth := 54;
   FMatrix.CellHeight := 20;
   for lCh := 1 to VM_CHANNELS do
     FMatrix.AddRow('CH ' + IntToStr(lCh), lCh mod 4 = 0);
@@ -193,10 +193,10 @@ begin
   AddLabel(lP, 8, 4, 80, '', clVsrTextDim, 9);
 
   // --- het overzicht ---
-  lP := AddPanel(Self, lX + 372, 6, 330, 386, 'WHAT GOES WHERE');
+  lP := AddPanel(Self, lX, 400, 360, 200, 'WHAT GOES WHERE');
   FReport := TMemo.Create(lP);
   FReport.Parent := lP;
-  FReport.SetBounds(6, 26, 318, 354);
+  FReport.SetBounds(6, 26, 348, 168);
   FReport.ReadOnly := True;
   FReport.ScrollBars := ssAutoVertical;
   FReport.WordWrap := True;

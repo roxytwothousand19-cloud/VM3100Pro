@@ -149,6 +149,20 @@ procedure TMainForm.BuildTopBar;
 var
   i: Integer;
   lL: TLabel;
+
+  function MakeButton(ALeft, AWidth: Integer; const ACaption, ATitle: string; AClick: TNotifyEvent): TVsrButton;
+  begin
+    Result := TVsrButton.Create(Self);
+    Result.Parent := FTopBar;
+    Result.SetBounds(ALeft, 8, AWidth, 28);
+    Result.Caption := ACaption;
+    Result.Title := ATitle;
+    Result.AutoToggle := False;
+    Result.FontSize := 11;
+    Result.OnClick := AClick;
+    FCtx.Hoverable(Result);
+  end;
+
 begin
   FTopBar := TPanel.Create(Self);
   FTopBar.Parent := Self;
@@ -160,10 +174,10 @@ begin
 
   lL := TLabel.Create(Self);
   lL.Parent := FTopBar;
-  lL.SetBounds(12, 12, 120, 20);
+  lL.SetBounds(10, 12, 112, 20);
   lL.Caption := 'VM-3100Pro';
   lL.Font.Name := VSR_FONT;
-  lL.Font.Height := -16;
+  lL.Font.Height := -15;
   lL.Font.Style := [fsBold];
   lL.Font.Color := clVsrAccent;
 
@@ -173,102 +187,95 @@ begin
     with FTabs[i] do
     begin
       Parent := FTopBar;
-      SetBounds(150 + i * 90, 8, 86, 28);
+      SetBounds(128 + i * 80, 8, 76, 28);
       Caption := cPageNames[i];
       Kind := vbTab;
       GroupIndex := 10;
-      FontSize := 12;
+      FontSize := 11;
       Tag := i;
       OnChange := @TabChange;
     end;
   end;
 
-  lL := TLabel.Create(Self);
-  lL.Parent := FTopBar;
-  lL.SetBounds(704, 14, 24, 16);
-  lL.Caption := 'IN';
-  lL.Font.Color := clVsrTextDim;
-  FInBox := TVsrChoice.Create(Self);
-  FInBox.Parent := FTopBar;
-  FInBox.SetBounds(726, 10, 150, 24);
-  FInBox.FontSize := 10;
-  FInBox.Wrap := True;
-
-  lL := TLabel.Create(Self);
-  lL.Parent := FTopBar;
-  lL.SetBounds(884, 14, 32, 16);
-  lL.Caption := 'OUT';
-  lL.Font.Color := clVsrTextDim;
-  FOutBox := TVsrChoice.Create(Self);
-  FOutBox.Parent := FTopBar;
-  FOutBox.SetBounds(918, 10, 150, 24);
-  FOutBox.FontSize := 10;
-
-  FConnect := TVsrButton.Create(Self);
-  with FConnect do
-  begin
-    Parent := FTopBar;
-    SetBounds(1076, 8, 96, 28);
-    Caption := 'CONNECT';
-    Kind := vbLed;
-    AutoToggle := False;
-    FontSize := 11;
-    Title := 'Open the MIDI ports and read the mixer';
-    OnClick := @ConnectClick;
-  end;
-  FCtx.Hoverable(FConnect);
-  FRead := TVsrButton.Create(Self);
-  with FRead do
-  begin
-    Parent := FTopBar;
-    SetBounds(1178, 8, 52, 28);
-    Caption := 'READ';
-    AutoToggle := False;
-    Title := 'Read all values from the mixer again';
-    OnClick := @ReadClick;
-  end;
-  FCtx.Hoverable(FRead);
-  FSave := TVsrButton.Create(Self);
-  with FSave do
-  begin
-    Parent := FTopBar;
-    SetBounds(1236, 8, 48, 28);
-    Caption := 'SAVE';
-    AutoToggle := False;
-    Title := 'Save the settings the editor knows to a file';
-    OnClick := @SaveClick;
-  end;
-  FCtx.Hoverable(FSave);
-  FLoad := TVsrButton.Create(Self);
-  with FLoad do
-  begin
-    Parent := FTopBar;
-    SetBounds(1290, 8, 48, 28);
-    Caption := 'LOAD';
-    AutoToggle := False;
-    Title := 'Load settings from a file and send them to the mixer';
-    OnClick := @LoadClick;
-  end;
-  FCtx.Hoverable(FLoad);
+  FConnect := MakeButton(626, 100, 'CONNECT', 'Open the MIDI ports and read the mixer', @ConnectClick);
+  FConnect.Kind := vbLed;
+  FRead := MakeButton(732, 52, 'READ', 'Read all values from the mixer again', @ReadClick);
+  FSave := MakeButton(790, 50, 'SAVE', 'Save the settings the editor knows to a file', @SaveClick);
+  FLoad := MakeButton(846, 50, 'LOAD', 'Load settings from a file and send them to the mixer', @LoadClick);
 end;
 
+{ Onderin: de uitleg bij wat je aanwijst, en daaronder de MIDI-poorten, de status en het log. }
 procedure TMainForm.BuildBottom;
+var
+  lRow: TPanel;
+  lL: TLabel;
 begin
   FBottom := TPanel.Create(Self);
   FBottom.Parent := Self;
   FBottom.Align := alBottom;
-  FBottom.Height := 28;
+  FBottom.Height := 54;
   FBottom.BevelOuter := bvNone;
   FBottom.ParentColor := False;
   FBottom.Color := clVsrLane;
 
+  FHint := TLabel.Create(Self);
+  FHint.Parent := FBottom;
+  FHint.Align := alTop;
+  FHint.Height := 24;
+  FHint.AutoSize := False;
+  FHint.Layout := tlCenter;
+  FHint.BorderSpacing.Left := 10;
+  FHint.Font.Color := clVsrAccent;
+
+  lRow := TPanel.Create(Self);
+  lRow.Parent := FBottom;
+  lRow.Align := alClient;
+  lRow.BevelOuter := bvNone;
+  lRow.ParentColor := True;
+
+  lL := TLabel.Create(Self);
+  lL.Parent := lRow;
+  lL.Align := alLeft;
+  lL.Width := 34;
+  lL.Alignment := taCenter;
+  lL.Layout := tlCenter;
+  lL.AutoSize := False;
+  lL.Caption := 'IN';
+  lL.Left := 0;
+  lL.Font.Color := clVsrTextDim;
+  FInBox := TVsrChoice.Create(Self);
+  FInBox.Parent := lRow;
+  FInBox.Align := alLeft;
+  FInBox.Left := 40;
+  FInBox.Width := 190;
+  FInBox.BorderSpacing.Around := 2;
+  FInBox.FontSize := 10;
+  FInBox.Wrap := True;
+  lL := TLabel.Create(Self);
+  lL.Parent := lRow;
+  lL.Align := alLeft;
+  lL.Width := 40;
+  lL.Alignment := taCenter;
+  lL.Layout := tlCenter;
+  lL.AutoSize := False;
+  lL.Caption := 'OUT';
+  lL.Left := 240;
+  lL.Font.Color := clVsrTextDim;
+  FOutBox := TVsrChoice.Create(Self);
+  FOutBox.Parent := lRow;
+  FOutBox.Align := alLeft;
+  FOutBox.Left := 290;
+  FOutBox.Width := 190;
+  FOutBox.BorderSpacing.Around := 2;
+  FOutBox.FontSize := 10;
+
   FLogButton := TVsrButton.Create(Self);
   with FLogButton do
   begin
-    Parent := FBottom;
+    Parent := lRow;
     Align := alRight;
-    Width := 74;
-    BorderSpacing.Around := 4;
+    Width := 60;
+    BorderSpacing.Around := 2;
     Caption := 'LOG';
     FontSize := 10;
     Title := 'Show or hide the MIDI messages';
@@ -276,20 +283,12 @@ begin
   end;
   FCtx.Hoverable(FLogButton);
   FStatus := TLabel.Create(Self);
-  FStatus.Parent := FBottom;
+  FStatus.Parent := lRow;
+  FStatus.Align := alClient;
   FStatus.AutoSize := False;
   FStatus.Alignment := taRightJustify;
-  FStatus.Align := alRight;
-  FStatus.Width := 430;
   FStatus.Layout := tlCenter;
   FStatus.Font.Color := clVsrTextDim;
-  FHint := TLabel.Create(Self);
-  FHint.Parent := FBottom;
-  FHint.AutoSize := False;
-  FHint.Align := alClient;
-  FHint.Layout := tlCenter;
-  FHint.BorderSpacing.Left := 10;
-  FHint.Font.Color := clVsrAccent;
 
   FLogPanel := TPanel.Create(Self);
   FLogPanel.Parent := Self;

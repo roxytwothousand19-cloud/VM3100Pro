@@ -194,7 +194,7 @@ begin
   FHost.BevelOuter := bvNone;
   FHost.ParentColor := False;
   FHost.Color := clVsrBackground;
-  FHost.SetBounds(0, 0, 1380, 100);
+  FHost.SetBounds(0, 0, 980, 100);
   // de parameters van dit algoritme
   SetLength(lIdx, 0);
   for i := 0 to FX_PARAM_COUNT - 1 do
@@ -215,9 +215,9 @@ begin
     if lGroup <> lLastGroup then
     begin
       if (lRow + 3 > lPerCol) and (lRow > 0) and (lCol < 2) then begin Inc(lCol); lRow := 0; end;
-      lX := 4 + lCol * 460;
+      lX := 4 + lCol * 330;
       lY := 6 + lRow * 24;
-      AddLabel(FHost, lX, lY, 440, UpperCase(lGroup), clVsrAccent, 11, taLeftJustify);
+      AddLabel(FHost, lX, lY, 320, UpperCase(lGroup), clVsrAccent, 11, taLeftJustify);
       Inc(lRow);
       lLastGroup := lGroup;
     end
@@ -225,20 +225,20 @@ begin
     begin
       Inc(lCol); lRow := 0;
     end;
-    lX := 4 + lCol * 460;
+    lX := 4 + lCol * 330;
     lY := 6 + lRow * 24;
     lText := FxParams[lP].Name;
     if Pos(':', lText) > 0 then lText := Trim(Copy(lText, Pos(':', lText) + 1, 99));
     FillChar(lRowRec, SizeOf(lRowRec), 0);
     lRowRec.P := lP;
-    AddLabel(FHost, lX, lY, 200, lText, clVsrHandle, 11, taLeftJustify, False);
+    AddLabel(FHost, lX, lY, 134, lText, clVsrHandle, 11, taLeftJustify, False);
     if FxParams[lP].Choices <> '' then
     begin
       lRowRec.Choice := TVsrChoice.Create(Self);
       with lRowRec.Choice do
       begin
         Parent := FHost;
-        SetBounds(lX + 206, lY, 170, 22);
+        SetBounds(lX + 138, lY, 150, 22);
         FontSize := 10;
         MaxRows := 12;
         Tag := Length(FRows);
@@ -260,7 +260,7 @@ begin
       with lRowRec.Btn do
       begin
         Parent := FHost;
-        SetBounds(lX + 206, lY, 60, 22);
+        SetBounds(lX + 138, lY, 60, 22);
         Caption := 'ON';
         FontSize := 10;
         Tag := Length(FRows);
@@ -273,14 +273,14 @@ begin
       with lRowRec.Knob do
       begin
         Parent := FHost;
-        SetBounds(lX + 206, lY - 1, 24, 24);
+        SetBounds(lX + 138, lY - 1, 24, 24);
         Bipolar := FxParams[lP].Min < 0;
         SetRange(FxParams[lP].Min, FxParams[lP].Max, Math.Max(FxParams[lP].Min, Math.Min(0, FxParams[lP].Max)));
         Tag := lP;
         OnFormat := @Format_;
         OnChange := @RowChange;
       end;
-      lRowRec.Lbl := AddLabel(FHost, lX + 236, lY, 110, '', clVsrAccent, 11, taLeftJustify);
+      lRowRec.Lbl := AddLabel(FHost, lX + 168, lY, 100, '', clVsrAccent, 11, taLeftJustify);
     end;
     SetLength(FRows, Length(FRows) + 1);
     FRows[High(FRows)] := lRowRec;

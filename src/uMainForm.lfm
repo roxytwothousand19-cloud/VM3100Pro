@@ -1,10 +1,10 @@
 object MainForm: TMainForm
   Left = 120
-  Height = 640
+  Height = 680
   Top = 80
-  Width = 1420
+  Width = 1000
   Caption = 'VM-3100Pro editor'
-  ClientHeight = 640
-  ClientWidth = 1420
+  ClientHeight = 680
+  ClientWidth = 1000
   Position = poScreenCenter
 end
