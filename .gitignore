@@ -82,3 +82,12 @@ __recovery/
 # Boss dependency manager vendor folder https://github.com/HashLoad/boss
 modules/
 
+
+# VM3100Pro
+bin/
+lib/
+.build/
+.snap/
+*.ini
+*.lps
+backup/

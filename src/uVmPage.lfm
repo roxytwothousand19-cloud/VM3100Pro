@@ -1,0 +1,9 @@
+object VmPage: TVmPage
+  Left = 0
+  Height = 480
+  Top = 0
+  Width = 900
+  ClientHeight = 480
+  ClientWidth = 900
+  TabOrder = 0
+end
