@@ -39,6 +39,8 @@ type
     procedure ShowBank(ABank: Integer);
     procedure BankChange(Sender: TObject);
     procedure BuildOutput(ALeft: Integer; const ATitle: string; ALevel, ABalance, ASource: Integer);
+    function FaderFormat(Sender: TObject; AValue: Integer): string;
+    procedure StyleFader(AFader: TVsrFader);
     procedure AddValue(AStrip: TVsrStrip; AScope: TVmScope; APart, AOff: Integer);
     procedure ModelChanged(Sender: TObject; AScope: TVmScope; APart, AOff, AValue: Integer;
       AFromUser: Boolean);
@@ -100,9 +102,28 @@ begin
   SelectionChanged(nil);
 end;
 
+function TVmPageMixer.FaderFormat(Sender: TObject; AValue: Integer): string;
+begin
+  Result := VmLevelText(AValue);
+end;
+
+{ De dB-schaal, de meterbalk en het waardevakje van de VSR-fader. }
+procedure TVmPageMixer.StyleFader(AFader: TVsrFader);
+begin
+  AFader.OnFormat := @FaderFormat;
+  AFader.ShowMeter := True;
+  AFader.AddMark(127, '+6');
+  AFader.AddMark(100, '0');
+  AFader.AddMark(85, '-5');
+  AFader.AddMark(75, '-10');
+  AFader.AddMark(50, '-20');
+  AFader.AddMark(15, '-40');
+  AFader.AddMark(0, '-inf');
+end;
+
 procedure TVmPageMixer.AddValue(AStrip: TVsrStrip; AScope: TVmScope; APart, AOff: Integer);
 begin
-  AStrip.LevelText := IntToStr(Ctx.Model.Get(AScope, APart, AOff));
+  AStrip.LevelText := VmLevelText(Ctx.Model.Get(AScope, APart, AOff));
   SetLength(FValues, Length(FValues) + 1);
   with FValues[High(FValues)] do
   begin
@@ -155,6 +176,7 @@ begin
   AddValue(lS, vsChannel, ACh, pcLevel);
   Ctx.AttachFader(lS.Fader, vsChannel, ACh, pcLevel);
   lS.Fader.SetZeroMark(100);
+  StyleFader(lS.Fader);
   Ctx.AttachButton(lS.MuteButton, vsChannel, ACh, pcMute);
   Ctx.AttachButton(lS.LinkButton, vsChannel, ACh, pcLink);
 end;
@@ -176,6 +198,7 @@ begin
   AddValue(lS, vsCommon, 0, ALevel);
   Ctx.AttachFader(lS.Fader, vsCommon, 0, ALevel);
   lS.Fader.SetZeroMark(100);
+  StyleFader(lS.Fader);
 end;
 
 procedure TVmPageMixer.ModelChanged(Sender: TObject; AScope: TVmScope; APart, AOff, AValue: Integer;
@@ -185,7 +208,7 @@ var
 begin
   for i := 0 to High(FValues) do
     if (FValues[i].Scope = AScope) and (FValues[i].Part = APart) and (FValues[i].Off = AOff) then
-      FValues[i].Strip.LevelText := IntToStr(AValue);
+      FValues[i].Strip.LevelText := VmLevelText(AValue);
   if AScope = vsChannel then
   begin
     for lB := 0 to VM_BUS_PAIRS - 1 do

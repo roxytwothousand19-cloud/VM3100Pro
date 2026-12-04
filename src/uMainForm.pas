@@ -14,7 +14,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Graphics, IniFiles, LCLType,
-  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel,
+  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel, uRolandMidiSetup,
   uVmParams, uVmModel, uVmLinks, uVmPage, uVmPageMixer, uVmPageRouting, uVmPageEq, uVmPageDynFx,
   uVmPageFx, uVmPageSystem;
 
@@ -29,7 +29,7 @@ type
     FTabs: array[0..5] of TVsrButton;
     FPages: array[0..5] of TVmPage;
     FInBox, FOutBox: TVsrChoice;
-    FConnect, FRead, FSave, FLoad, FLogButton: TVsrButton;
+    FConnect, FRead, FSave, FLoad, FSetup, FLogButton: TVsrButton;
     FHint, FStatus: TLabel;
     FLog: TMemo;
     FFilesDir: string;
@@ -44,6 +44,9 @@ type
     procedure SaveIni;
     procedure SelectSaved(ABox: TVsrChoice; const AName: string);
     procedure ConnectClick(Sender: TObject);
+    procedure SetupClick(Sender: TObject);
+    procedure SetupProbe;
+    procedure AsyncSetup(AData: PtrInt);
     procedure ReadClick(Sender: TObject);
     procedure SaveClick(Sender: TObject);
     procedure LoadClick(Sender: TObject);
@@ -124,6 +127,8 @@ begin
   FTimer.OnTimer := @TimerTick;
   ShowPage(0);
   UpdateStatus;
+  if (ParamCount >= 1) and (ParamStr(1) = '-setup') then
+    Application.QueueAsyncCall(@AsyncSetup, 0);        // voor het controleren van het venster
   if (ParamCount >= 2) and (ParamStr(1) = '-snap') then
   begin
     FSnapPrefix := ParamStr(2);
@@ -202,6 +207,7 @@ begin
   FRead := MakeButton(732, 52, 'READ', 'Read all values from the mixer again', @ReadClick);
   FSave := MakeButton(790, 50, 'SAVE', 'Save the settings the editor knows to a file', @SaveClick);
   FLoad := MakeButton(846, 50, 'LOAD', 'Load settings from a file and send them to the mixer', @LoadClick);
+  FSetup := MakeButton(902, 90, 'MIDI SETUP', 'Check the MIDI ports and whether the mixer answers', @SetupClick);
 end;
 
 { Onderin: de uitleg bij wat je aanwijst, en daaronder de MIDI-poorten, de status en het log. }
@@ -426,6 +432,34 @@ begin
 end;
 
 { ---- verbinding ---- }
+
+procedure TMainForm.AsyncSetup(AData: PtrInt);
+begin
+  SetupClick(nil);
+end;
+
+procedure TMainForm.SetupProbe;
+begin
+  FChannel.RequestData(VmAddr(vsSystem, 0, 0), SY_LAST + 1);
+end;
+
+procedure TMainForm.SetupClick(Sender: TObject);
+var
+  lSpec: TRolandSetupSpec;
+  lIn, lOut: string;
+begin
+  lSpec := RolandSetupSpec('VM-3100Pro', [rcPortIn, rcPortOut, rcOutOpen, rcInOpen, rcAnswer]);
+  RolandSetupHint(lSpec, rcAnswer, 'No answer from the VM-3100Pro. Check the cable and SYSTEM > MIDI: Device ID (the editor uses ALL) and Rx/Tx.');
+  RolandSetupHint(lSpec, rcOutOpen, 'Not confirmed yet: the mixer has not answered. Click here to test, or check SYSTEM > MIDI on the VM-3100Pro.');
+  lSpec.Probe := @SetupProbe;
+  lIn := FInBox.ValueText;
+  lOut := FOutBox.ValueText;
+  RunRolandMidiSetup(FChannel, lSpec, lIn, lOut);
+  SelectSaved(FInBox, lIn);
+  SelectSaved(FOutBox, lOut);
+  SaveIni;
+  UpdateStatus;
+end;
 
 procedure TMainForm.ConnectClick(Sender: TObject);
 begin

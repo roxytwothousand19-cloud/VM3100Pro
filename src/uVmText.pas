@@ -11,6 +11,10 @@ uses
   SysUtils, uVmParams, uVmEq, uVmRouting;
 
 function VmBalanceText(AValue: Integer): string;                 // 1..127 -> 'L63' .. 'C' .. 'R63'
+{ Het niveau van een fader (0..127) in dB: 100 = 0 dB, 127 = +6, 0 = -inf. De tabel van het apparaat staat niet in de
+  MIDI Implementation; dit is een benadering tussen vaste punten. }
+function VmLevelDb(AValue: Integer): Double;
+function VmLevelText(AValue: Integer): string;
 function VmValueText(AScope: TVmScope; AOff, AValue: Integer): string;
 { De naam van een parameter met zijn deel: 'Ch 3  Level'. }
 function VmParamTitle(AScope: TVmScope; APart, AOff: Integer): string;
@@ -19,6 +23,28 @@ function VmChoiceCount(AScope: TVmScope; AOff: Integer): Integer;
 function VmChoiceName(AScope: TVmScope; AOff, AValue: Integer): string;
 
 implementation
+
+function VmLevelDb(AValue: Integer): Double;
+const
+  X: array[0..4] of Integer = (1, 15, 50, 75, 100);
+  Y: array[0..4] of Double = (-60, -40, -20, -10, 0);
+var
+  i: Integer;
+begin
+  if AValue >= 100 then Exit((AValue - 100) * 6 / 27);
+  if AValue <= 1 then Exit(-60);
+  for i := 1 to 4 do
+    if AValue <= X[i] then
+      Exit(Y[i - 1] + (Y[i] - Y[i - 1]) * (AValue - X[i - 1]) / (X[i] - X[i - 1]));
+  Result := 0;
+end;
+
+function VmLevelText(AValue: Integer): string;
+begin
+  if AValue <= 0 then Exit('-inf');
+  Result := FormatFloat('0.0', VmLevelDb(AValue));
+  if (AValue > 100) then Result := '+' + Result;
+end;
 
 function VmBalanceText(AValue: Integer): string;
 begin
