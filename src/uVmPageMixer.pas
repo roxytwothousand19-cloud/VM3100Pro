@@ -18,20 +18,20 @@ interface
 
 uses
   Classes, SysUtils, Controls, Graphics, ExtCtrls, StdCtrls, uVsrTheme, uVsrKnob, uVsrFader, uVsrButton,
-  uVsrChoice, uVmParams, uVmModel, uVmRouting, uVmText, uVmLinks, uVmPage;
+  uVsrChoice, uVsrStrip, uVmParams, uVmModel, uVmRouting, uVmText, uVmLinks, uVmPage;
 
 type
   TVmPageMixer = class(TVmPage)
   private
     type
       TValueLabel = record
-        Lbl: TLabel;
+        Strip: TVsrStrip;
         Scope: TVmScope;
         Part, Off: Integer;
       end;
     var
     FTitles: array[1..VM_CHANNELS] of TVsrButton;
-    FStrips: array[1..VM_CHANNELS] of TPanel;
+    FStrips: array[1..VM_CHANNELS] of TVsrStrip;
     FBankBtn: array[0..1] of TVsrButton;
     FBus: array[1..VM_CHANNELS, 0..VM_BUS_PAIRS - 1] of TVsrButton;
     FValues: array of TValueLabel;
@@ -39,8 +39,7 @@ type
     procedure ShowBank(ABank: Integer);
     procedure BankChange(Sender: TObject);
     procedure BuildOutput(ALeft: Integer; const ATitle: string; ALevel, ABalance, ASource: Integer);
-    procedure AddValue(AParent: TWinControl; ALeft, ATop, AWidth: Integer; AScope: TVmScope;
-      APart, AOff: Integer);
+    procedure AddValue(AStrip: TVsrStrip; AScope: TVmScope; APart, AOff: Integer);
     procedure ModelChanged(Sender: TObject; AScope: TVmScope; APart, AOff, AValue: Integer;
       AFromUser: Boolean);
     procedure TitleChange(Sender: TObject);
@@ -101,98 +100,82 @@ begin
   SelectionChanged(nil);
 end;
 
-procedure TVmPageMixer.AddValue(AParent: TWinControl; ALeft, ATop, AWidth: Integer; AScope: TVmScope;
-  APart, AOff: Integer);
-var
-  lL: TLabel;
+procedure TVmPageMixer.AddValue(AStrip: TVsrStrip; AScope: TVmScope; APart, AOff: Integer);
 begin
-  lL := AddLabel(AParent, ALeft, ATop, AWidth, IntToStr(Ctx.Model.Get(AScope, APart, AOff)), clVsrAccent, 10);
-  lL.Transparent := False;
-  lL.Color := clVsrInk;
-  lL.Height := 16;
+  AStrip.LevelText := IntToStr(Ctx.Model.Get(AScope, APart, AOff));
   SetLength(FValues, Length(FValues) + 1);
   with FValues[High(FValues)] do
   begin
-    Lbl := lL; Scope := AScope; Part := APart; Off := AOff;
+    Strip := AStrip; Scope := AScope; Part := APart; Off := AOff;
   end;
 end;
 
+{ Een kanaalstrip: de gedeelde TVsrStrip (uVsrStrip), hier gekoppeld aan de parameters van het kanaal. }
 procedure TVmPageMixer.BuildStrip(ACh, ALeft: Integer);
 var
-  lP: TPanel;
-  lIn: TVsrChoice;
+  lS: TVsrStrip;
   i, lB: Integer;
-  lF: TVsrFader;
 begin
-  lP := AddPanel(Self, ALeft, cTop, cStripW, cStripH, '');
-  FStrips[ACh] := lP;
-  // kanaalnummer: kiest het kanaal
-  FTitles[ACh] := TVsrButton.Create(lP);
-  with FTitles[ACh] do
+  lS := TVsrStrip.Create(Self);
+  lS.Parent := Self;
+  lS.SetBounds(ALeft, cTop, cStripW, cStripH);
+  lS.Parts := [spInput, spSends, spSendSwitch, spBuses, spEq, spPan, spFader, spMute, spLink];
+  lS.SetBuses(BusCaption);
+  lS.Caption := IntToStr(ACh);
+  FStrips[ACh] := lS;
+  FTitles[ACh] := lS.TitleButton;
+  with lS.TitleButton do
   begin
-    Parent := lP;
-    SetBounds(2, 3, cStripW - 4, 18);
-    Caption := IntToStr(ACh);
-    Kind := vbTab;
-    GroupIndex := 1;
     Tag := ACh;
     Title := Format('Select channel %d (for the EQ and routing pages)', [ACh]);
     OnChange := @TitleChange;
   end;
-  Ctx.Hoverable(FTitles[ACh]);
+  Ctx.Hoverable(lS.TitleButton);
   // ingang (korte tekst in het vak, de lijst toont de hele naam)
-  lIn := Ctx.Choice(lP, vsChannel, ACh, pcInput, 2, 24, cStripW - 4, 18);
-  lIn.FontSize := 9;
-  lIn.MaxRows := 10;
-  for i := 0 to lIn.Count - 1 do
-    lIn.SetShortText(i, VmInputShort(i));
-  // FX-sends
-  Ctx.Knob(lP, vsChannel, ACh, pcFx1Lv, 3, 46, 20);
-  Ctx.Knob(lP, vsChannel, ACh, pcFx2Lv, 25, 46, 20);
-  AddLabel(lP, 0, 66, 24, 'F1', clVsrTextDim, 9);
-  AddLabel(lP, 24, 66, 24, 'F2', clVsrTextDim, 9);
-  Ctx.Cycle(lP, vsChannel, ACh, pcFx1Sw, 2, 80, 22, 15);
-  Ctx.Cycle(lP, vsChannel, ACh, pcFx2Sw, 24, 80, 22, 15);
-  // de bussen
+  Ctx.AttachChoice(lS.InputChoice, vsChannel, ACh, pcInput);
+  lS.InputChoice.MaxRows := 10;
+  for i := 0 to lS.InputChoice.Count - 1 do
+    lS.InputChoice.SetShortText(i, VmInputShort(i));
+  Ctx.AttachKnob(lS.SendKnob[1], vsChannel, ACh, pcFx1Lv);
+  Ctx.AttachKnob(lS.SendKnob[2], vsChannel, ACh, pcFx2Lv);
+  Ctx.AttachCycle(lS.SendSwitch[1], vsChannel, ACh, pcFx1Sw);
+  Ctx.AttachCycle(lS.SendSwitch[2], vsChannel, ACh, pcFx2Sw);
   for lB := 0 to VM_BUS_PAIRS - 1 do
   begin
-    FBus[ACh, lB] := TVsrButton.Create(lP);
-    with FBus[ACh, lB] do
+    FBus[ACh, lB] := lS.Bus[lB];
+    with lS.Bus[lB] do
     begin
-      Parent := lP;
-      SetBounds(2 + (lB mod 2) * 22, 100 + (lB div 2) * 18, 22, 16);
-      Caption := BusCaption[lB];
-      FontSize := 9;
-      AutoToggle := False;
       Tag := ACh * 10 + lB;
       OnClick := @BusClick;
     end;
-    Ctx.Hoverable(FBus[ACh, lB]);
+    Ctx.Hoverable(lS.Bus[lB]);
   end;
-  Ctx.Button(lP, vsChannel, ACh, pcEqSw, 2, 138, cStripW - 4, 18, 'EQ');
-  Ctx.Knob(lP, vsChannel, ACh, pcPan, 10, 160, 28, True);
-  AddValue(lP, 2, 190, cStripW - 4, vsChannel, ACh, pcLevel);
-  lF := Ctx.Fader(lP, vsChannel, ACh, pcLevel, 10, 210, 28, 250);
-  lF.SetZeroMark(100);
-  Ctx.Button(lP, vsChannel, ACh, pcMute, 2, 464, 22, 20, 'M', vbMute);
-  Ctx.Button(lP, vsChannel, ACh, pcLink, 24, 464, 22, 20, 'L');
+  Ctx.AttachButton(lS.EqButton, vsChannel, ACh, pcEqSw);
+  Ctx.AttachKnob(lS.PanKnob, vsChannel, ACh, pcPan, True);
+  AddValue(lS, vsChannel, ACh, pcLevel);
+  Ctx.AttachFader(lS.Fader, vsChannel, ACh, pcLevel);
+  lS.Fader.SetZeroMark(100);
+  Ctx.AttachButton(lS.MuteButton, vsChannel, ACh, pcMute);
+  Ctx.AttachButton(lS.LinkButton, vsChannel, ACh, pcLink);
 end;
 
 procedure TVmPageMixer.BuildOutput(ALeft: Integer; const ATitle: string; ALevel, ABalance, ASource: Integer);
 var
-  lP: TPanel;
-  lC: TVsrChoice;
-  lF: TVsrFader;
+  lS: TVsrStrip;
 begin
-  lP := AddPanel(Self, ALeft, cTop, cOutW, cStripH, '');
-  lP.Color := clVsrLane;
-  AddLabel(lP, 0, 4, cOutW, ATitle, clVsrAccent, 11);
-  lC := Ctx.Choice(lP, vsCommon, 0, ASource, 2, 24, cOutW - 4, 18);
-  lC.FontSize := 8;
-  Ctx.Knob(lP, vsCommon, 0, ABalance, 15, 160, 28, True);
-  AddValue(lP, 2, 190, cOutW - 4, vsCommon, 0, ALevel);
-  lF := Ctx.Fader(lP, vsCommon, 0, ALevel, 15, 210, 28, 250);
-  lF.SetZeroMark(100);
+  lS := TVsrStrip.Create(Self);
+  lS.Parent := Self;
+  lS.SetBounds(ALeft, cTop, cOutW, cStripH);
+  lS.Parts := [spInput, spPan, spFader];
+  lS.Caption := ATitle;
+  lS.TitleButton.Kind := vbAccent;
+  lS.TitleButton.AutoToggle := False;
+  Ctx.AttachChoice(lS.InputChoice, vsCommon, 0, ASource);
+  lS.InputChoice.FontSize := 8;
+  Ctx.AttachKnob(lS.PanKnob, vsCommon, 0, ABalance, True);
+  AddValue(lS, vsCommon, 0, ALevel);
+  Ctx.AttachFader(lS.Fader, vsCommon, 0, ALevel);
+  lS.Fader.SetZeroMark(100);
 end;
 
 procedure TVmPageMixer.ModelChanged(Sender: TObject; AScope: TVmScope; APart, AOff, AValue: Integer;
@@ -202,7 +185,7 @@ var
 begin
   for i := 0 to High(FValues) do
     if (FValues[i].Scope = AScope) and (FValues[i].Part = APart) and (FValues[i].Off = AOff) then
-      FValues[i].Lbl.Caption := IntToStr(AValue);
+      FValues[i].Strip.LevelText := IntToStr(AValue);
   if AScope = vsChannel then
   begin
     for lB := 0 to VM_BUS_PAIRS - 1 do

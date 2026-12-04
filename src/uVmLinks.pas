@@ -74,6 +74,12 @@ type
     { Een keuzebox met de namen van de parameter (uit uVmText) of een eigen lijst. }
     function Choice(AParent: TWinControl; AScope: TVmScope; APart, AOff, ALeft, ATop, AWidth,
       AHeight: Integer): TVsrChoice;
+    { Koppelt een bestaande besturing (bijvoorbeeld uit een TVsrStrip) aan een parameter. }
+    procedure AttachKnob(AKnob: TVsrKnob; AScope: TVmScope; APart, AOff: Integer; ABipolar: Boolean = False);
+    procedure AttachFader(AFader: TVsrFader; AScope: TVmScope; APart, AOff: Integer);
+    procedure AttachButton(AButton: TVsrButton; AScope: TVmScope; APart, AOff: Integer);
+    procedure AttachCycle(AButton: TVsrButton; AScope: TVmScope; APart, AOff: Integer);
+    procedure AttachChoice(AChoice: TVsrChoice; AScope: TVmScope; APart, AOff: Integer);
     { Laat alle besturingen met deze ouder een ander deel (kanaal) bedienen: de EQ-pagina heeft een set
       knoppen die het gekozen kanaal volgt. }
     procedure Retarget(AParent: TWinControl; APart: Integer);
@@ -267,15 +273,21 @@ function TVmContext.Knob(AParent: TWinControl; AScope: TVmScope; APart, AOff, AL
 var
   lP: TVmParam;
 begin
-  lP := VmParam(AScope, AOff);
   Result := TVsrKnob.Create(AParent);
   Result.Parent := AParent;
   Result.SetBounds(ALeft, ATop, ASize, ASize);
-  Result.SetRange(lP.Min, lP.Max, lP.Def);
-  Result.Bipolar := ABipolar;
-  Result.OnChange := @CtlChange;
-  Result.OnFormat := nil;
-  ShowSilent(Add(lkKnob, AScope, APart, AOff, Result));
+  AttachKnob(Result, AScope, APart, AOff, ABipolar);
+end;
+
+procedure TVmContext.AttachKnob(AKnob: TVsrKnob; AScope: TVmScope; APart, AOff: Integer; ABipolar: Boolean);
+var
+  lP: TVmParam;
+begin
+  lP := VmParam(AScope, AOff);
+  AKnob.SetRange(lP.Min, lP.Max, lP.Def);
+  AKnob.Bipolar := ABipolar;
+  AKnob.OnChange := @CtlChange;
+  ShowSilent(Add(lkKnob, AScope, APart, AOff, AKnob));
 end;
 
 function TVmContext.MappedKnob(AParent: TWinControl; AScope: TVmScope; APart, AOff, ALeft, ATop, ASize: Integer;
@@ -300,13 +312,20 @@ function TVmContext.Fader(AParent: TWinControl; AScope: TVmScope; APart, AOff, A
 var
   lP: TVmParam;
 begin
-  lP := VmParam(AScope, AOff);
   Result := TVsrFader.Create(AParent);
   Result.Parent := AParent;
   Result.SetBounds(ALeft, ATop, AWidth, AHeight);
-  Result.SetRange(lP.Min, lP.Max, lP.Def);
-  Result.OnChange := @CtlChange;
-  ShowSilent(Add(lkFader, AScope, APart, AOff, Result));
+  AttachFader(Result, AScope, APart, AOff);
+end;
+
+procedure TVmContext.AttachFader(AFader: TVsrFader; AScope: TVmScope; APart, AOff: Integer);
+var
+  lP: TVmParam;
+begin
+  lP := VmParam(AScope, AOff);
+  AFader.SetRange(lP.Min, lP.Max, lP.Def);
+  AFader.OnChange := @CtlChange;
+  ShowSilent(Add(lkFader, AScope, APart, AOff, AFader));
 end;
 
 function TVmContext.Button(AParent: TWinControl; AScope: TVmScope; APart, AOff, ALeft, ATop, AWidth,
@@ -317,8 +336,13 @@ begin
   Result.SetBounds(ALeft, ATop, AWidth, AHeight);
   Result.Caption := ACaption;
   Result.Kind := AKind;
-  Result.OnChange := @CtlChange;
-  ShowSilent(Add(lkButton, AScope, APart, AOff, Result));
+  AttachButton(Result, AScope, APart, AOff);
+end;
+
+procedure TVmContext.AttachButton(AButton: TVsrButton; AScope: TVmScope; APart, AOff: Integer);
+begin
+  AButton.OnChange := @CtlChange;
+  ShowSilent(Add(lkButton, AScope, APart, AOff, AButton));
 end;
 
 function TVmContext.Cycle(AParent: TWinControl; AScope: TVmScope; APart, AOff, ALeft, ATop, AWidth,
@@ -327,10 +351,15 @@ begin
   Result := TVsrButton.Create(AParent);
   Result.Parent := AParent;
   Result.SetBounds(ALeft, ATop, AWidth, AHeight);
-  Result.FontSize := 9;
-  Result.AutoToggle := False;
-  Result.OnClick := @CtlChange;
-  ShowSilent(Add(lkCycle, AScope, APart, AOff, Result));
+  AttachCycle(Result, AScope, APart, AOff);
+end;
+
+procedure TVmContext.AttachCycle(AButton: TVsrButton; AScope: TVmScope; APart, AOff: Integer);
+begin
+  AButton.FontSize := 9;
+  AButton.AutoToggle := False;
+  AButton.OnClick := @CtlChange;
+  ShowSilent(Add(lkCycle, AScope, APart, AOff, AButton));
 end;
 
 function TVmContext.Choice(AParent: TWinControl; AScope: TVmScope; APart, AOff, ALeft, ATop, AWidth,
@@ -339,14 +368,22 @@ var
   lP: TVmParam;
   v: Integer;
 begin
-  lP := VmParam(AScope, AOff);
   Result := TVsrChoice.Create(AParent);
   Result.Parent := AParent;
   Result.SetBounds(ALeft, ATop, AWidth, AHeight);
+  AttachChoice(Result, AScope, APart, AOff);
+end;
+
+procedure TVmContext.AttachChoice(AChoice: TVsrChoice; AScope: TVmScope; APart, AOff: Integer);
+var
+  lP: TVmParam;
+  v: Integer;
+begin
+  lP := VmParam(AScope, AOff);
   for v := lP.Min to lP.Max do
-    Result.AddItem(VmValueText(AScope, AOff, v), v);
-  Result.OnChange := @CtlChange;
-  ShowSilent(Add(lkChoice, AScope, APart, AOff, Result));
+    AChoice.AddItem(VmValueText(AScope, AOff, v), v);
+  AChoice.OnChange := @CtlChange;
+  ShowSilent(Add(lkChoice, AScope, APart, AOff, AChoice));
 end;
 
 end.
