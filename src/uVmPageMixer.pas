@@ -229,7 +229,7 @@ begin
   with FBus[ACh, ABus] do
   begin
     SetDownSilent(VmChannelFeedsBus(Ctx.Model, ACh, ABus));
-    if lSend then Kind := vbSolo else Kind := vbAccent;
+    Kind := vbAccent;
     Title := Format('Ch %d to %s (%s)', [ACh, BusPairName[ABus], VmBusTypeName(ABus, Ctx.Model.Get(vsCommon, 0, BusTypeOff[ABus]))]);
     Invalidate;
   end;
