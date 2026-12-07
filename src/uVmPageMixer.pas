@@ -107,11 +107,11 @@ begin
   Result := VmLevelText(AValue);
 end;
 
-{ De dB-schaal, de meterbalk en het waardevakje van de VSR-fader. }
+{ De dB-schaal en het waardevakje van de VSR-fader. Geen meterbalk: de VM-3100Pro stuurt volgens zijn
+  MIDI Implementation geen niveaus. }
 procedure TVmPageMixer.StyleFader(AFader: TVsrFader);
 begin
   AFader.OnFormat := @FaderFormat;
-  AFader.ShowMeter := True;
   AFader.AddMark(127, '+6');
   AFader.AddMark(100, '0');
   AFader.AddMark(85, '-5');
