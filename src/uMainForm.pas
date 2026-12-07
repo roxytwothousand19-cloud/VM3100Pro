@@ -449,8 +449,8 @@ var
   lIn, lOut: string;
 begin
   lSpec := RolandSetupSpec('VM-3100Pro', [rcPortIn, rcPortOut, rcOutOpen, rcInOpen, rcAnswer]);
-  RolandSetupHint(lSpec, rcAnswer, 'No answer from the VM-3100Pro. Check the cable and SYSTEM > MIDI: Device ID (the editor uses ALL) and Rx/Tx.');
-  RolandSetupHint(lSpec, rcOutOpen, 'Not confirmed yet: the mixer has not answered. Click here to test, or check SYSTEM > MIDI on the VM-3100Pro.');
+  RolandSetupHint(lSpec, rcAnswer, 'No answer from the VM-3100Pro. Check the cable and|SYSTEM > MIDI: Device ID (the editor uses ALL), Rx/Tx.');
+  RolandSetupHint(lSpec, rcOutOpen, 'Not confirmed yet: the mixer has not answered.|Click here to test, or check SYSTEM > MIDI on it.');
   lSpec.Probe := @SetupProbe;
   lIn := FInBox.ValueText;
   lOut := FOutBox.ValueText;
