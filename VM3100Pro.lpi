@@ -140,7 +140,7 @@
     </Target>
     <SearchPaths>
       <IncludeFiles Value="$(ProjOutDir)"/>
-      <OtherUnitFiles Value="src;..\shared;..\shared\controls;..\shared\rtmidi\rtmidi-dll;..\..\lazarus-packages\bgrabitmap\bgrabitmap"/>
+      <OtherUnitFiles Value="src;..\RolandShared;..\RolandShared\controls;..\RolandShared\rtmidi\rtmidi-dll;..\..\lazarus-packages\bgrabitmap\bgrabitmap"/>
       <UnitOutputDirectory Value="lib\$(TargetCPU)-$(TargetOS)"/>
     </SearchPaths>
     <Linking>

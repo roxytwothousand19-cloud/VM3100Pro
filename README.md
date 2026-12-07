@@ -4,7 +4,7 @@ Editor voor de Roland VM-3100Pro, gebouwd met Lazarus / Free Pascal (LCL), uiter
 Build: `lazbuild VM3100Pro.lpi` (uitvoer in `bin\`). Tests: `tests\TestVm.pas` (fpc-console, 110 controles).
 
 Pagina's (elk een TFrame in een eigen unit): Mixer, Routing, EQ, Dyn/FX, System.
-Gedeelde controls: `..\shared\controls\uVsr*.pas` (nog niet gecommit/gepusht).
+Gedeelde controls: `..\RolandShared\controls\uVsr*.pas` (nog niet gecommit/gepusht).
 
 ## Let op
 - De routinglogica (assign vs. send per bus-type) is afgeleid uit de adreskaart en nog niet op de hardware geverifieerd.

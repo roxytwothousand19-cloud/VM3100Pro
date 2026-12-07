@@ -4,7 +4,7 @@ program TestVm;
 
 { Controleert de logica van de VM-3100Pro-editor zonder scherm en zonder MIDI: adressen, codering,
   het model, het instellingenbestand, de EQ-tabellen en het routingoverzicht. Bouwen vanuit deze map:
-    fpc -Fu..\src -Fu..\..\shared -FE..\.build -FU..\.build TestVm.pas
+    fpc -Fu..\src -Fu..\..\RolandShared -FE..\.build -FU..\.build TestVm.pas
   en dan ..\.build\TestVm.exe. De verwachte waarden komen uit de MIDI Implementation (versie 1.01). }
 
 uses
