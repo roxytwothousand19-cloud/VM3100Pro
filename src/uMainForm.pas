@@ -80,31 +80,6 @@ const
   cPageNames: array[0..5] of string = ('MIXER', 'ROUTING', 'EQ', 'DYN', 'FX', 'SYSTEM');
   cFilter = 'VM-3100Pro settings (*.vm3100)|*.vm3100|All files (*.*)|*.*';
 
-{ "Steinberg UR22-1 0" -> "Steinberg UR22-1": Windows zet een volgnummer achter de poortnaam. }
-function StripPortIndex(const AName: string): string;
-var
-  lPos: Integer;
-begin
-  Result := Trim(AName);
-  lPos := Length(Result);
-  while (lPos > 0) and (Result[lPos] in ['0'..'9']) do
-    Dec(lPos);
-  if (lPos > 0) and (lPos < Length(Result)) and (Result[lPos] = ' ') then
-    Result := Trim(Copy(Result, 1, lPos));
-end;
-
-function HexString(const ABytes: TBytes): string;
-var
-  i: Integer;
-begin
-  Result := '';
-  for i := 0 to High(ABytes) do
-  begin
-    if i > 0 then Result := Result + ' ';
-    Result := Result + IntToHex(ABytes[i], 2);
-  end;
-end;
-
 constructor TMainForm.Create(TheOwner: TComponent);
 begin
   inherited Create(TheOwner);
@@ -378,7 +353,7 @@ var
 begin
   if AName = '' then Exit;
   for i := 0 to ABox.Count - 1 do
-    if (ABox.Items[i] = AName) or (StripPortIndex(ABox.Items[i]) = StripPortIndex(AName)) then
+    if (ABox.Items[i] = AName) or (RolandStripPortIndex(ABox.Items[i]) = RolandStripPortIndex(AName)) then
     begin
       ABox.ItemIndex := i;
       Exit;
@@ -477,7 +452,7 @@ begin
     FHint.Caption := 'Choose a MIDI in and out port first.';
     Exit;
   end;
-  if FChannel.Open(StripPortIndex(FInBox.ValueText), StripPortIndex(FOutBox.ValueText)) then
+  if FChannel.Open(RolandStripPortIndex(FInBox.ValueText), RolandStripPortIndex(FOutBox.ValueText)) then
   begin
     SaveIni;
     FChannel.ResetAnswer;
@@ -526,8 +501,7 @@ end;
 
 procedure TMainForm.ChannelMidi(Sender: TObject; AOutgoing: Boolean; const ABytes: TBytes);
 begin
-  if not FLogPanel.Visible then Exit;
-  if AOutgoing then FLog.Lines.Add('TX ' + HexString(ABytes)) else FLog.Lines.Add('RX ' + HexString(ABytes));
+  if AOutgoing then FLog.Lines.Add('TX ' + RolandHexString(ABytes)) else FLog.Lines.Add('RX ' + RolandHexString(ABytes));
   while FLog.Lines.Count > cMaxLogLines do FLog.Lines.Delete(0);
   FLog.SelStart := Length(FLog.Text);
   FLog.SelLength := 0;
@@ -566,6 +540,8 @@ end;
 procedure TMainForm.LogClick(Sender: TObject);
 begin
   FLogPanel.Visible := FLogButton.Down;
+  if FLogPanel.Visible then
+    FLog.SelStart := Length(FLog.Text);              // naar het laatste bericht
 end;
 
 { ---- opslaan en laden ---- }
