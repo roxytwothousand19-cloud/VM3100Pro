@@ -14,7 +14,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Graphics, IniFiles, LCLType,
-  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel, uRolandMidiSetup,
+  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel, uRolandConnection, uRolandMidiSetup,
   uVmParams, uVmModel, uVmLinks, uVmPage, uVmPageMixer, uVmPageRouting, uVmPageEq, uVmPageDynFx,
   uVmPageFx, uVmPageSystem;
 
@@ -62,7 +62,6 @@ type
     procedure FillDemo;
     procedure Snapshot;
     procedure SnapTimer(Sender: TObject);
-    function IniName: string;
   public
     constructor Create(TheOwner: TComponent); override;
     destructor Destroy; override;
@@ -342,28 +341,19 @@ end;
 
 { ---- poorten en ini ---- }
 
-function TMainForm.IniName: string;
-begin
-  Result := ChangeFileExt(ParamStr(0), '.ini');
-end;
-
 procedure TMainForm.SelectSaved(ABox: TVsrChoice; const AName: string);
 var
   i: Integer;
 begin
-  if AName = '' then Exit;
-  for i := 0 to ABox.Count - 1 do
-    if (ABox.Items[i] = AName) or (RolandStripPortIndex(ABox.Items[i]) = RolandStripPortIndex(AName)) then
-    begin
-      ABox.ItemIndex := i;
-      Exit;
-    end;
+  i := RolandFindPort(ABox.Items, AName);
+  if i >= 0 then ABox.ItemIndex := i;
 end;
 
 procedure TMainForm.FillPorts;
 var
   lIns, lOuts: TStringList;
   lIni: TIniFile;
+  lInName, lOutName: string;
   i: Integer;
 begin
   lIns := TStringList.Create;
@@ -376,10 +366,11 @@ begin
     lOuts.Free;
     lIns.Free;
   end;
-  lIni := TIniFile.Create(IniName);
+  lIni := TIniFile.Create(RolandIniName);
   try
-    SelectSaved(FInBox, lIni.ReadString('midi', 'in', ''));
-    SelectSaved(FOutBox, lIni.ReadString('midi', 'out', ''));
+    RolandReadPorts(lIni, lInName, lOutName);
+    SelectSaved(FInBox, lInName);
+    SelectSaved(FOutBox, lOutName);
     FFilesDir := lIni.ReadString('files', 'dir', '');
   finally
     lIni.Free;
@@ -393,10 +384,9 @@ var
   lIni: TIniFile;
 begin
   try
-    lIni := TIniFile.Create(IniName);
+    lIni := TIniFile.Create(RolandIniName);
     try
-      if FInBox.ItemIndex >= 0 then lIni.WriteString('midi', 'in', FInBox.ValueText);
-      if FOutBox.ItemIndex >= 0 then lIni.WriteString('midi', 'out', FOutBox.ValueText);
+      RolandWritePorts(lIni, FInBox.ValueText, FOutBox.ValueText);
       if FFilesDir <> '' then lIni.WriteString('files', 'dir', FFilesDir);
     finally
       lIni.Free;
@@ -452,11 +442,9 @@ begin
     FHint.Caption := 'Choose a MIDI in and out port first.';
     Exit;
   end;
-  if FChannel.Open(RolandStripPortIndex(FInBox.ValueText), RolandStripPortIndex(FOutBox.ValueText)) then
+  if RolandConnect(FChannel, FInBox.ValueText, FOutBox.ValueText) then
   begin
     SaveIni;
-    FChannel.ResetAnswer;
-    FChannel.RequestIdentity;
     RequestAll;
   end;
 end;
@@ -501,8 +489,7 @@ end;
 
 procedure TMainForm.ChannelMidi(Sender: TObject; AOutgoing: Boolean; const ABytes: TBytes);
 begin
-  if AOutgoing then FLog.Lines.Add('TX ' + RolandHexString(ABytes)) else FLog.Lines.Add('RX ' + RolandHexString(ABytes));
-  while FLog.Lines.Count > cMaxLogLines do FLog.Lines.Delete(0);
+  RolandLogMidi(FLog.Lines, AOutgoing, ABytes, cMaxLogLines);
   FLog.SelStart := Length(FLog.Text);
   FLog.SelLength := 0;
 end;
