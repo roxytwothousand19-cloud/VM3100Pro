@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VM-3100Pro Editor manual - roxyroxstar</title>
+  <meta name="description" content="Short manual for the VM-3100Pro Editor: connecting, the pages and saving your settings." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header>
+  <h1>VM-3100Pro Editor: manual</h1>
+  <p class="tagline">What the editor does and how to use it.</p>
+</header>
+
+<main>
+  <p>The editor controls a Roland VM-3100Pro digital mixer from your computer over MIDI. You mix, route
+     and set up EQ, compressors and effects on screen, and you can save the settings to a file.
+     It is still in development and has not been tested on a real VM-3100Pro yet, so save anything
+     important on the mixer itself first.</p>
+
+  <ul class="plain">
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#controls">Using the controls</a></li>
+    <li><a href="#mixer">Mixer</a>, <a href="#routing">Routing</a>, <a href="#eq">EQ</a>,
+        <a href="#dyn">Dyn</a>, <a href="#fx">FX</a>, <a href="#system">System</a></li>
+    <li><a href="#files">Saving and loading</a></li>
+    <li><a href="#trouble">If it does not work</a></li>
+  </ul>
+
+  <h2 id="start">Getting started</h2>
+  <ul class="plain">
+    <li>Connect your MIDI interface both ways: interface <b>OUT</b> to mixer <b>IN</b>, and mixer
+        <b>OUT</b> to interface <b>IN</b>.</li>
+    <li>Choose the <b>IN</b> and <b>OUT</b> port at the bottom of the window. The editor remembers them.</li>
+    <li>Click <b>CONNECT</b>. The editor opens the ports and reads the mixer. The status at the bottom
+        right should say <b>connected, VM-3100Pro answers</b>.</li>
+    <li>To see your changes on the mixer itself follow on screen, click <b>LIVE SYNC</b> on the System page.</li>
+    <li><b>READ</b> fetches all values from the mixer again.</li>
+  </ul>
+  <p><b>MIDI SETUP</b> checks the ports and whether the mixer answers. Click a line to choose the next
+     port or to test again.</p>
+  <p>Without a connection you can look around and move things, but nothing is sent.</p>
+
+  <h2 id="controls">Using the controls</h2>
+  <ul class="plain">
+    <li><b>Knobs:</b> drag up or down, or use the mouse wheel.</li>
+    <li><b>Faders:</b> click or drag, or use the mouse wheel.</li>
+    <li><b>Shift</b> while dragging gives fine control. Shift with the wheel takes bigger steps.</li>
+    <li><b>Double-click or right-click</b> a knob or fader to put it back to its default.</li>
+    <li><b>Selection boxes:</b> click the arrows to step through, or click the middle for the list.</li>
+    <li><b>Orange</b> means on or selected. Sends show <b>Pre</b> or <b>Pst</b> in their own colour, and
+        in the routing grid a filled dot means connected.</li>
+    <li>The line above the port boxes explains what you point at and shows its value.</li>
+  </ul>
+
+  <h2 id="mixer">Mixer</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-mixer.png"><img src="img/vm3100pro-mixer.png" alt="Mixer page" loading="lazy" /></a></figure>
+  </div>
+  <p><b>CH 1-10</b> and <b>CH 11-20</b> switch between the two halves. Each channel strip has, from top
+     to bottom:</p>
+  <ul class="plain">
+    <li><b>Channel number:</b> selects the channel for the EQ page.</li>
+    <li><b>Input:</b> I1-I10 are the inputs, D-L and D-R the digital input, T1-T8 the tracks.</li>
+    <li><b>F1 / F2:</b> send level to effect 1 and 2. The button below switches Off, Pre or Pst (post fader).</li>
+    <li><b>12 34 56 78:</b> sends the channel to that pair of buses.</li>
+    <li><b>EQ</b> on/off, <b>pan</b>, <b>fader</b> with its level in dB (approximate).</li>
+    <li><b>M</b> mutes the channel, <b>L</b> is the mixer's channel link.</li>
+  </ul>
+  <p>On the right are the outputs: Master, Monitor, AUX 1/2, Bus Out and the digital outputs A and B,
+     each with a source or bus type, balance and level. There are no level meters on screen: watch the
+     meters on the mixer itself.</p>
+
+  <h2 id="routing">Routing</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-routing.png"><img src="img/vm3100pro-routing.png" alt="Routing page" loading="lazy" /></a></figure>
+  </div>
+  <p>A grid of the 20 channels against the buses, the effects and AUX 1 and 2.</p>
+  <ul class="plain">
+    <li><b>Click a cell</b> to connect or disconnect. A send cycles Off, Pre, Pst; right-click sets it Off.</li>
+    <li><b>Click a bus column header</b> to change the bus type: BUS, SEND S or (bus 1/2 only) SEND M.</li>
+    <li><b>Right-click a column header</b> to switch the whole column on or off.</li>
+    <li><b>AUX 1 and AUX 2</b> only work when bus 1/2 is set to SEND M.</li>
+  </ul>
+  <p>On the right you choose the track outputs, digital outputs, master and monitor sources and the
+     effect returns. <b>What goes where</b> sums up the routing in words.</p>
+
+  <h2 id="eq">EQ</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-eq.png"><img src="img/vm3100pro-eq.png" alt="EQ page" loading="lazy" /></a></figure>
+  </div>
+  <p>Pick a channel with the buttons 1-20. Set frequency and gain of the <b>high</b>, <b>mid</b> and
+     <b>low</b> band, and the Q of the mid band. Switch the EQ on with <b>EQ ON</b>;
+     <b>FLAT</b> puts all three gains back to 0 dB. Here you also set the input attenuator, phase and
+     source of the channel. The curve is an approximation: trust your ears.</p>
+
+  <h2 id="dyn">Dyn</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-dynamics.png"><img src="img/vm3100pro-dynamics.png" alt="Dynamics page" loading="lazy" /></a></figure>
+  </div>
+  <ul class="plain">
+    <li><b>Compressor 1 and 2:</b> on/off, where it is inserted, threshold, attack, release, ratio, level
+        and link.</li>
+    <li><b>Effect 1 and 2:</b> on/off, location, input and output level, and where the return goes.</li>
+  </ul>
+
+  <h2 id="fx">FX</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-effects.png"><img src="img/vm3100pro-effects.png" alt="Effects page" loading="lazy" /></a></figure>
+  </div>
+  <p>Choose <b>Effect 1</b> or <b>Effect 2</b>, pick one of the 24 algorithms and set its parameters.
+     After choosing another algorithm, click <b>READ</b> to get the new values from the mixer.</p>
+
+  <h2 id="system">System</h2>
+  <div class="shots one">
+    <figure><a href="img/vm3100pro-system.png"><img src="img/vm3100pro-system.png" alt="System page" loading="lazy" /></a></figure>
+  </div>
+  <p>The settings of the mixer itself (clock, phantom power, meters, solo, foot switch and so on) and
+     its MIDI settings. Changes take effect on the mixer right away, so take care with
+     <b>phantom power</b> and <b>master clock</b>.</p>
+  <p><b>LIVE SYNC</b> sets MIDI Control Type to SYS-EX, so the mixer reports its own fader and knob
+     moves to the editor.</p>
+
+  <h2 id="files">Saving and loading</h2>
+  <ul class="plain">
+    <li><b>SAVE</b> writes the values the editor knows to a <b>.vm3100</b> file. Connect (or click READ)
+        first and wait until the values are in.</li>
+    <li><b>LOAD</b> reads such a file. When connected it is sent to the mixer and <b>overwrites its
+        current settings</b>; the editor asks you first.</li>
+    <li>This is not a bulk dump: scenes and effect patches stored in the mixer are not included.</li>
+  </ul>
+
+  <h2 id="trouble">If it does not work</h2>
+  <ul class="plain">
+    <li><b>No MIDI ports:</b> plug in the interface before you start the editor.</li>
+    <li><b>Connected, no answer yet:</b> check both cables and the chosen ports, and look at the MIDI
+        settings on the mixer. Then use <b>MIDI SETUP</b>.</li>
+    <li><b>Moves on the mixer do not show:</b> click <b>LIVE SYNC</b>, or click <b>READ</b>.</li>
+    <li><b>LOG</b> shows the MIDI messages that are sent (TX) and received (RX).</li>
+  </ul>
+</main>
+
+<footer>
+  <p>Roland and VM-3100Pro are trademarks of Roland Corporation. This site is not affiliated with Roland.</p>
+</footer>
+</body>
+</html>
