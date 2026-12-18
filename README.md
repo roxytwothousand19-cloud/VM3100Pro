@@ -7,6 +7,8 @@ Pagina's (elk een TFrame in een eigen unit): Mixer, Routing, EQ, Dyn/FX, System.
 Gedeelde controls: `..\RolandShared\controls\uVsr*.pas` (nog niet gecommit/gepusht).
 
 ## Let op
+- MIDI SETUP (het venster) kiest met een klik op de poortregel de volgende poort met een ingang en een
+  uitgang met dezelfde naam (`uRolandWatch`); de keuzelijsten bovenin blijven voor een aparte in- en uitgang.
 - De routinglogica (assign vs. send per bus-type) is afgeleid uit de adreskaart en nog niet op de hardware geverifieerd.
 - De EQ-kromme is een benadering. FX-algoritmeparameters en bulk-dumps zijn niet geimplementeerd.
 - LIVE SYNC (System-pagina) zet MIDI Control Type op SYS-EX zodat de mixer eigen bewegingen terugmeldt.
