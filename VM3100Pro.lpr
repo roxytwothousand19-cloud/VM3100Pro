@@ -10,7 +10,11 @@ uses
   athreads,
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
-  Forms, uMainForm
+  Forms, uMainForm, uRolandWatch,
+  uRolandMidiView, uVsrButton, uVsrChoice, uVsrControl, uVsrFader, uVsrKnob, uVsrMatrix, uVsrStrip,
+  uVsrTheme, RtMidi, uRolandChannel, uRolandConnection, uRolandMidiCheck, uRolandMidiSetup,
+  uRolandSysEx, uVmEq, uVmEqView, uVmFxData, uVmLinks, uVmModel, uVmPageDynFx, uVmPageEq,
+  uVmPageFx, uVmPageMixer, uVmPage, uVmPageRouting, uVmPageSystem, uVmParams, uVmRouting, uVmText
   { you can add units after this };
 
 {$R *.res}
