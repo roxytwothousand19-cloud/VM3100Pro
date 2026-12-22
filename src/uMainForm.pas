@@ -14,7 +14,7 @@ interface
 
 uses
   Classes, SysUtils, Forms, Controls, StdCtrls, ExtCtrls, Dialogs, Graphics, IniFiles, LCLType,
-  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel, uRolandConnection, uRolandMidiSetup,
+  uVsrTheme, uVsrButton, uVsrChoice, uRolandSysEx, uRolandChannel, uRolandConnection, uRolandPaths, uRolandMidiSetup,
   uVmParams, uVmModel, uVmLinks, uVmPage, uVmPageMixer, uVmPageRouting, uVmPageEq, uVmPageDynFx,
   uVmPageFx, uVmPageSystem;
 

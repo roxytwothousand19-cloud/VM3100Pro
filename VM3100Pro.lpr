@@ -12,7 +12,7 @@ uses
   Interfaces, // this includes the LCL widgetset
   Forms, uMainForm, uRolandWatch,
   uRolandMidiView, uVsrButton, uVsrChoice, uVsrControl, uVsrFader, uVsrKnob, uVsrMatrix, uVsrStrip,
-  uVsrTheme, RtMidi, uRolandChannel, uRolandConnection, uRolandMidiCheck, uRolandMidiSetup,
+  uVsrTheme, RtMidi, uRolandChannel, uRolandConnection, uRolandPaths, uRolandMidiCheck, uRolandMidiSetup,
   uRolandSysEx, uVmEq, uVmEqView, uVmFxData, uVmLinks, uVmModel, uVmPageDynFx, uVmPageEq,
   uVmPageFx, uVmPageMixer, uVmPage, uVmPageRouting, uVmPageSystem, uVmParams, uVmRouting, uVmText
   { you can add units after this };
